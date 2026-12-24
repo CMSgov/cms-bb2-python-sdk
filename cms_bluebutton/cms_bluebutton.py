@@ -151,6 +151,7 @@ class BlueButton:
             next_page = fhir_request(self, config)
             bundle = next_page["response"].json()
             auth_token = next_page["auth_token"]
+            config["auth_token"] = auth_token
             pages.append(bundle)
             page_url = self.extract_next_page_url(bundle)
         return {"auth_token": auth_token, "pages": pages}
