@@ -232,6 +232,18 @@ class TestAPI(unittest.TestCase):
         self.assertEqual(get_request_mock.call_count, 6)
 
     @mock.patch("requests.post", side_effect=mocked_token_refresh_post)
+    @mock.patch("requests.Session", side_effect=success_fhir_eob_pages_request_mock)
+    def test_fhir_eob_pages_token_refreshed_once(self, get_mock, post_mock):
+        bb = BlueButton(config=MOCK_BB_CONFIG)
+        first_page = bb.get_explaination_of_benefit_data(generate_mock_config())
+        config = generate_mock_config_w_expired_access_token()
+        pages = bb.get_pages(first_page["response"].json(), config)
+        self.assertEqual(len(pages["pages"]), 6)
+        self.assertFalse(pages["auth_token"].access_token_expired())
+        # the refreshed token is used for the rest of the pages
+        self.assertEqual(post_mock.call_count, 1)
+
+    @mock.patch("requests.post", side_effect=mocked_token_refresh_post)
     @mock.patch(
         "requests.Session", side_effect=success_fhir_patient_request_refresh_token_mock
     )
